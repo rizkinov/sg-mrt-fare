@@ -3,13 +3,10 @@
 //   lta_fare_data.json            <- FaresforMRTandLRTCentsEffectivefrom27December2025.csv
 //     data.gov.sg dataset d_2ca29f673b89e0cfddbb7c74516fa4d3 (published by PTC)
 //
-//   lta_fare_data_2026-12-26.json <- FaresforMRTandLRTCentsEffectivefrom26December2026-PTC-AnnexB.csv
-//     The "Approved" train card fares in Annex B of PTC's Fare Review Exercise 2026
-//     (https://www.ptc.gov.sg/media-centre/newsroom/fare-review-exercise-2026/), typed
-//     into the data.gov.sg column layout. data.gov.sg had not published the 26 Dec 2026
-//     table yet on 15 Nov 2026 (collection 1550 still held only the 2025 dataset); when
-//     it does, put that CSV here instead and rerun. The annex lists senior and student
-//     fares as "Over 7.2 km", which fills every band above 7.2 km.
+//   lta_fare_data_2026-12-26.json <- FaresforMRTandLRTCentsEffectivefrom26December2026.csv
+//     data.gov.sg dataset d_2ca29f673b89e0cfddbb7c74516fa4d3 ("Fares for MRT and LRT (Cents)
+//     (Effective 26 December 2026)", published by PTC). Its Workfare and Persons with
+//     disabilities rows are ignored; the app does not use them.
 //
 // The JSON shape is { adult|senior|student: { card: { peak|offPeak: { "<upper km>": dollars } } } },
 // where "peak" is "All other timings", "offPeak" is tap-in before 7.45am on weekdays,
@@ -24,7 +21,7 @@ const DATA = path.join(__dirname, '..', 'public', 'data');
 
 const TABLES = [
   ['FaresforMRTandLRTCentsEffectivefrom27December2025.csv', 'lta_fare_data.json'],
-  ['FaresforMRTandLRTCentsEffectivefrom26December2026-PTC-AnnexB.csv', 'lta_fare_data_2026-12-26.json'],
+  ['FaresforMRTandLRTCentsEffectivefrom26December2026.csv', 'lta_fare_data_2026-12-26.json'],
 ];
 
 const FARE_TYPES = {
@@ -32,6 +29,8 @@ const FARE_TYPES = {
   'Senior citizen card fare': 'senior',
   'Student card fare': 'student',
 };
+
+const IGNORED_FARE_TYPES = ['Workfare transport concession card fare', 'Persons with disabilities card fare'];
 
 const TIMES = {
   'All other timings': 'peak',
@@ -57,7 +56,7 @@ function build(csvFile) {
     throw new Error('Unexpected header in ' + csvFile + ': ' + header);
   }
 
-  const rows = lines.map((line) => {
+  const rows = lines.filter((line) => !IGNORED_FARE_TYPES.includes(line.split(',')[0])).map((line) => {
     const [fareType, time, distance, cents] = line.split(',');
     const type = FARE_TYPES[fareType];
     const timeOfDay = TIMES[time];
